@@ -19,7 +19,7 @@ El sistema opera mediante un menú interactivo en `main.py` que orquesta las fun
     *   Generación automática de IDs (incremental "001", "002"...).
     *   Validación de nombres duplicados.
     *   Selección de tipo de villano y atributos específicos (Nivel, Arma, Poder, Tecnología).
-2.  **Gestión de Planes (Desacoplada)**:
+2.  **Gestión de Planes**:
     *   **Crear Plan**: Se generan planes y se almacenan en una **reserva global** (`lista_planes_disponibles`). No se asignan inmediatamente.
     *   **Asignar Plan**: Se selecciona un villano y se le asigna un plan retirado de la reserva global.
     *   **Completar Plan**: El villano completa la misión y el valor de la `recompensa` se suma a su saldo de `dinero`.
@@ -32,7 +32,7 @@ El sistema opera mediante un menú interactivo en `main.py` que orquesta las fun
 
 ##  Memoria de Cambios Realizados
 
-A continuación se detalla el historial de refactorizaciones y mejoras implementadas en la última iteración:
+A continuación se detalla el historial de refactorizaciones y mejoras implementadas en las últimas iteraciones:
 
 ### 1. Refactorización del Menú y Flujo
 *   **Auto-Carga**: Se eliminó la opción manual de "Cargar Datos". El sistema ahora carga `datos.json` silenciosamente al iniciar.
