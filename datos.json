@@ -1,0 +1,16 @@
+[
+    {
+        "tipo": "Villano",
+        "nombre": "Copito",
+        "id": "007",
+        "dinero": 1000,
+        "salario": 1000,
+        "planes": [
+            {
+                "nombre": "Molestar a un gato",
+                "coste": 500,
+                "estado": "En proceso"
+            }
+        ]
+    }
+]

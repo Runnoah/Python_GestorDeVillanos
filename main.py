@@ -1,13 +1,14 @@
 import funciones
 
 def main():
+    print("Iniciando sistema...")
     
     while True:
         funciones.menu()
         
+        opcion = input("\nElige opción: ")
+        
         try:
-            opcion = input("\nSelecciona una opción: ")
-            
             if opcion == "1":
                 funciones.alta_villano()
             elif opcion == "2":
@@ -17,16 +18,21 @@ def main():
             elif opcion == "4":
                 funciones.asignar_plan_malvado()
             elif opcion == "5":
-                funciones.eliminar_villano()
+                funciones.completar_plan()
             elif opcion == "6":
-                funciones.guardar_datos()
+                funciones.eliminar_villano()
             elif opcion == "7":
-                funciones.cargar_datos()
+                funciones.guardar_datos()
             elif opcion == "8":
-                print("Cerrando sistema de la agencia...")
+                funciones.cargar_datos()
+            elif opcion == "9":
+                print("Cerrando sistema. ¡Adiós!")
                 break
             else:
-                print("Opción no válida. Inténtalo de nuevo.")
+                print("Opción incorrecta.")
                 
-        except Exception as e:
-            print(f"Ha ocurrido un error inesperado: {e}")
+        except Exception as error:
+            print(f"Ocurrió un error inesperado: {error}")
+
+if __name__ == "__main__":
+    main()
