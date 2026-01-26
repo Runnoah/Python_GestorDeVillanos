@@ -2,23 +2,24 @@ import json
 
 # Clase Plan Malvado
 class PlanMalvado:
-    def __init__(self, nombre, coste, estado="En proceso"):
+    def __init__(self, nombre, recompensa, estado="En proceso"):
         self.nombre = nombre
-        self.coste = coste
+        self.recompensa = recompensa
         self.estado = estado
     
     def __str__(self):
-        return f"Plan: {self.nombre} | Coste: {self.coste} | Estado: {self.estado}"
+        return f"Plan: {self.nombre} | Recompensa: {self.recompensa} | Estado: {self.estado}"
 
 # Clase Villano
 class Villano:
 
     cantidad_villanos = 0 
     
-    def __init__(self, nombre, id_villano, dinero, salario=1000):
+    def __init__(self, nombre, id_villano, dinero, nivel=1, salario=1000):
         self.nombre = nombre
         self.id_villano = id_villano
         self.dinero = dinero
+        self.nivel = nivel
         self.salario = salario         
         self.planes_malvados = [] 
         Villano.cantidad_villanos = Villano.cantidad_villanos + 1
@@ -67,7 +68,7 @@ class Villano:
     def to_dict(self):
         lista_planes_datos = []
         for p in self.planes_malvados:
-            datos_plan = {"nombre": p.nombre, "coste": p.coste, "estado": p.estado}
+            datos_plan = {"nombre": p.nombre, "recompensa": p.recompensa, "estado": p.estado}
             lista_planes_datos.append(datos_plan)
 
         return {
@@ -75,6 +76,7 @@ class Villano:
             "nombre": self.nombre,
             "id": self.id_villano,
             "dinero": self.dinero,
+            "nivel": self.nivel,
             "salario": self.salario, 
             "planes": lista_planes_datos
         }
@@ -84,34 +86,61 @@ class Villano:
         for plan in self.planes_malvados:
             if plan.nombre == nombre_plan:
                 encontrado = True
-                if self.dinero >= plan.coste:
-                    plan.estado = "Completado"
-                    self.dinero = self.dinero - plan.coste
-                    print(f"¡Éxito! Plan {plan.nombre} completado.")
-                    print(f"Dinero restante: {self.dinero}")
-                else:
-                    print(f"Error: El plan cuesta {plan.coste} y solo tienes {self.dinero}.")
-                break 
+                plan.estado = "Completado"
+                self.dinero = self.dinero + plan.recompensa
+                print(f"¡Éxito! Plan {plan.nombre} completado.")
+                print(f"Dinero total: {self.dinero}")
+                break  
         
         if encontrado == False:
             print("El plan no existe o te has equivocado de nombre.")
     
     def __str__(self):
-        return f"Villano: {self.nombre} (ID: {self.id_villano}) - Dinero: {self.dinero}"
+        return f"Villano: {self.nombre} (ID: {self.id_villano}) - Nivel: {self.nivel} - Dinero: {self.dinero}"
 
 class Mercenario(Villano):
 
-    def __init__(self, nombre, id_villano, dinero, nivel):
-        super().__init__(nombre, id_villano, dinero)
-        self.nivel = nivel
+    def __init__(self, nombre, id_villano, dinero, nivel, arma):
+        super().__init__(nombre, id_villano, dinero, nivel)
+        self.arma = arma
 
     def realizar_accion_malvada(self, nombre_plan):
-        print("MERCENARIO CONTRATADO")
+        print(f"ATACANDO CON {self.arma} (MERCENARIO CONTRATADO)")
         super().realizar_accion_malvada(nombre_plan)
         self.dinero = self.dinero + 100 
 
     def to_dict(self):
         datos = super().to_dict()
         datos["tipo"] = "Mercenario"
-        datos["nivel"] = self.nivel
+        datos["arma"] = self.arma
+        return datos
+
+class CientificoLoco(Villano):
+    def __init__(self, nombre, id_villano, dinero, nivel, tecnologia):
+        super().__init__(nombre, id_villano, dinero, nivel)
+        self.tecnologia = tecnologia
+
+    def realizar_accion_malvada(self, nombre_plan):
+        print(f"Usando tecnología {self.tecnologia}...")
+        super().realizar_accion_malvada(nombre_plan)
+
+    def to_dict(self):
+        datos = super().to_dict()
+        datos["tipo"] = "CientificoLoco"
+        datos["tecnologia"] = self.tecnologia
+        return datos
+
+class Brujo(Villano):
+    def __init__(self, nombre, id_villano, dinero, nivel, poder):
+        super().__init__(nombre, id_villano, dinero, nivel)
+        self.poder = poder
+
+    def realizar_accion_malvada(self, nombre_plan):
+        print(f"Convocando poder {self.poder}...")
+        super().realizar_accion_malvada(nombre_plan)
+
+    def to_dict(self):
+        datos = super().to_dict()
+        datos["tipo"] = "Brujo"
+        datos["poder"] = self.poder
         return datos

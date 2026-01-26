@@ -1,64 +1,68 @@
 # Python_GestorDeVillanos
 # Proyecto Final Python: Gestor de Agencia de Villanos
 
-Este proyecto consiste en una aplicación de consola para la gestión integral de una organización de villanos. Permite administrar personal (científicos y mercenarios), asignar planes malvados, gestionar presupuestos y persistir la información en bases de datos locales.
+Este proyecto consiste en una aplicación de consola para la gestión integral de una organización de villanos. Permite administrar personal (científicos, brujos y mercenarios), gestionar una reserva global de planes malvados, asignar misiones y persistir toda la información en un sistema de archivos JSON.
 
-El proyecto ha sido desarrollado cumpliendo estrictamente con los requisitos de la asignatura, implementando Programación Orientada a Objetos (POO), manejo de ficheros, y estructuras de datos avanzadas.
+##  Lógica del Sistema
 
-##  Estructura del Proyecto 
+### Estructura de Datos y Clases
+El sistema se basa en una jerarquía de clases polimórfica (`clases.py`):
+*   **`Villano` (Base)**: Define los atributos comunes como `nombre`, `id`, `dinero` (saldo acumulado) y `nivel`.
+*   **`Mercenario`**: Hereda de Villano. Añade el atributo `arma` para definir su equipo de combate.
+*   **`CientificoLoco`**: Hereda de Villano. Añade el atributo `tecnologia` para sus inventos.
+*   **`Brujo`**: Hereda de Villano. Añade el atributo `poder` para definir su magia característica.
+*   **`PlanMalvado`**: Define una misión con un `nombre`, una `recompensa` (dinero que se gana al completarlo) y un `estado`.
 
-El código está organizado modularmente en 3 archivos principales para facilitar el mantenimiento y la escalabilidad:
+### Flujo de Trabajo (Menú)
+El sistema opera mediante un menú interactivo en `main.py` que orquesta las funciones definidas en `funciones.py`:
+1.  **Alta de Villanos**:
+    *   Generación automática de IDs (incremental "001", "002"...).
+    *   Validación de nombres duplicados.
+    *   Selección de tipo de villano y atributos específicos (Nivel, Arma, Poder, Tecnología).
+2.  **Gestión de Planes (Desacoplada)**:
+    *   **Crear Plan**: Se generan planes y se almacenan en una **reserva global** (`lista_planes_disponibles`). No se asignan inmediatamente.
+    *   **Asignar Plan**: Se selecciona un villano y se le asigna un plan retirado de la reserva global.
+    *   **Completar Plan**: El villano completa la misión y el valor de la `recompensa` se suma a su saldo de `dinero`.
+3.  **Persistencia (JSON)**:
+    *   El sistema carga automáticamente los datos de `datos.json` al iniciar.
+    *   Guarda la información en dos estructuras separadas:
+        *   `"villanos"`: Lista de todos los villanos y su historial de planes asignados/completados.
+        *   `"planes_disponibles"`: Lista de planes creados pero aún no asignados.
+        *   `"planes_totales"`: (Solo reporte) Un historial agregado de todos los planes de todos los villanos.
 
-* **`main.py`**: Punto de entrada de la aplicación. Contiene el bucle principal y la estructura del menú.
-* **`clases.py`**: Contiene la definición de clases, herencia y lógica de objetos.
-* **`funciones.py`**: Contiene la lógica de negocio (CRUD), validaciones y gestión de entrada/salida.
-* **`base_datos_villanos.json`**: Archivo generado automáticamente para la persistencia de datos.
+##  Memoria de Cambios Realizados
 
-##  Requisitos Técnicos Implementados
+A continuación se detalla el historial de refactorizaciones y mejoras implementadas en la última iteración:
 
-### 1. Programación Orientada a Objetos
-El núcleo del proyecto se basa en una jerarquía de clases robusta ubicada en `clases.py`:
-* **Clases (4 mínimo):** `Villano` (Padre), `CientificoLoco`, `Mercenario`, `PlanMalvado`.
-* **Herencia:** `CientificoLoco` y `Mercenario` heredan de `Villano`.
-* **Encapsulamiento:** Uso de atributos privados (`__salario`) protegidos con *getters* y *setters* para validar datos (no permitir salarios negativos).
-* **Polimorfismo:** Sobrescritura del método `realizar_accion_malvada()` y uso de `super()` en los constructores.
-* **Métodos especiales:**
-    * `@staticmethod`: `validar_id()` para comprobar formatos sin instanciar.
-    * `@classmethod`: `desde_texto()` como constructor alternativo.
+### 1. Refactorización del Menú y Flujo
+*   **Auto-Carga**: Se eliminó la opción manual de "Cargar Datos". El sistema ahora carga `datos.json` silenciosamente al iniciar.
+*   **Guardado y Salida**: Se eliminó la opción "0. Salir" y "9. Cargar". La única forma segura de salir es la opción "9. Guardar y Salir", garantizando la persistencia.
+*   **Desacople de Planes**: Se separó la creación de la asignación. Antes se creaba y asignaba en el mismo paso. Ahora existe un "pool" de planes disponibles.
 
-### 2. Tipos de Datos Avanzados 
-* **Listas de Objetos:** La "base de datos" en memoria es una lista que almacena instancias de `Villano`.
-* **Diccionarios:** Se utilizan para la indexación rápida en búsquedas (Búsqueda por ID).
-* **Estructuras Anidadas:** Cada objeto `Villano` contiene una lista interna de objetos `PlanMalvado`.
+### 2. Ampliación del Modelo de Datos (POO)
+*   **Nuevas Clases**: Se añadieron `CientificoLoco` y `Brujo` al sistema.
+*   **Atributos Específicos**:
+    *   `Mercenario`: Ahora tiene `arma`.
+    *   `Brujo`: Ahora tiene `poder`.
+    *   `CientificoLoco`: Tiene `tecnologia`.
+*   **Estandarización**: Se promovió el atributo `nivel` a la clase base `Villano`, por lo que todos los tipos de villanos ahora tienen nivel.
 
-### 3. Entrada y Salida de Información 
-* **Persistencia:** Lectura y escritura de datos en formato JSON (`json`).
-* **Validación:** Uso de `input()` validado dentro de bucles `while` para asegurar datos correctos (ej: tipos de datos numéricos).
-* **Formato:** Salida por consola formateada y limpia.
+### 3. Refactorización Económica
+*   **Coste -> Recompensa**: Se invirtió la lógica económica. Los planes ya no tienen un "coste" que resta dinero, sino una "recompensa" que **suma** dinero al villano al completarse.
+*   **Validación de Datos**:
+    *   Se implementó control de duplicados para evitar Nombres o IDs repetidos.
+    *   Se automatizó la generación de IDs, eliminando la entrada manual propensa a errores.
 
-### 4. Estructuras de Control
-* **Menú Interactivo:** Controlado por un bucle `while` principal.
-* **Manejo de Errores:** Bloques `try-except` para capturar errores de entrada y evitar el cierre inesperado del programa.
-* **Condicionales:** Uso extensivo de `if/elif/else` para la lógica de navegación.
-
-##  Funcionalidades (Manual de Uso)
-
-1.  **Reclutar Villano:** Permite dar de alta Científicos o Mercenarios, validando su ID y salario.
-2.  **Listar Plantilla:** Muestra todos los empleados y sus características específicas.
-3.  **Buscar Villano:** Localiza a un empleado por su ID único.
-4.  **Asignar Plan (Modificación):** Añade un plan malvado a un villano existente (modifica la estructura interna del objeto).
-5.  **Despedir Villano:** Elimina un objeto de la lista.
-6.  **Guardar Datos:** Exporta el estado actual a `base_datos_villanos.json`.
-7.  **Cargar Datos:** Importa el estado anterior desde el fichero JSON.
+### 4. Estructura de Archivos
+*   **Limpieza**: Se eliminó la carpeta `__pycache__` y se aseguraron rutas relativas limpias.
+*   **JSON Estructurado**: Se modificó `datos.json` para soportar la nueva arquitectura con secciones diferenciadas para villanos y planes disponibles.
 
 ## Ejecución
-
-Para ejecutar el programa, asegúrate de tener Python instalado y corre el siguiente comando en la terminal:
-
-## Autores
-
-[Estefania Castellanos Rodriguez]
-[Rubén García Cubero]
-
+Para iniciar el sistema:
 ```bash
 python main.py
+```
+
+## Autores
+[Estefania Castellanos Rodriguez]
+[Rubén García Cubero]

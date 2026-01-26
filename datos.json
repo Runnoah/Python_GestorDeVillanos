@@ -1,16 +1,59 @@
-[
-    {
-        "tipo": "Villano",
-        "nombre": "Copito",
-        "id": "007",
-        "dinero": 1000,
-        "salario": 1000,
-        "planes": [
-            {
-                "nombre": "Molestar a un gato",
-                "coste": 500,
-                "estado": "En proceso"
-            }
-        ]
-    }
-]
+{
+    "villanos": [
+        {
+            "tipo": "CientificoLoco",
+            "nombre": "Runoah",
+            "id": "001",
+            "dinero": 100,
+            "nivel": 4,
+            "salario": 1000,
+            "planes": [
+                {
+                    "nombre": "Plan 2",
+                    "recompensa": 500,
+                    "estado": "En proceso"
+                }
+            ],
+            "tecnologia": "Rayo Perruno"
+        },
+        {
+            "tipo": "Brujo",
+            "nombre": "Stephy",
+            "id": "002",
+            "dinero": 800,
+            "nivel": 4,
+            "salario": 1000,
+            "planes": [
+                {
+                    "nombre": "Plan 3",
+                    "recompensa": 600,
+                    "estado": "Completado"
+                }
+            ],
+            "poder": "Poder Oscuro"
+        }
+    ],
+    "planes_totales": [
+        {
+            "villano_id": "001",
+            "villano_nombre": "Runoah",
+            "nombre_plan": "Plan 2",
+            "recompensa": 500,
+            "estado": "En proceso"
+        },
+        {
+            "villano_id": "002",
+            "villano_nombre": "Stephy",
+            "nombre_plan": "Plan 3",
+            "recompensa": 600,
+            "estado": "Completado"
+        }
+    ],
+    "planes_disponibles": [
+        {
+            "nombre": "Plan 1",
+            "recompensa": 300,
+            "estado": "En proceso"
+        }
+    ]
+}
