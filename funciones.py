@@ -108,7 +108,6 @@ def buscar_villano_por_id():
         print(encontrado)
         if len(encontrado.planes_malvados) > 0:
             print("Sus planes:")
-            print("Sus planes:")
             for plan in encontrado.planes_malvados:
                 print(f"- {plan.nombre} ({plan.estado}) - Recompensa: {plan.recompensa}")
     else:
@@ -254,13 +253,6 @@ def cargar_datos(silencioso=False):
     global lista_planes_disponibles
     global cambios_sin_guardar
     
-    if not silencioso and len(lista_villanos) > 0:
-        print("\n¡ATENCIÓN! Tienes datos en memoria.")
-        confirmacion = input("Si cargas del fichero, perderás los cambios no guardados. ¿Seguro? (si/no): ")
-        if confirmacion.lower() != "si":
-            print("Carga cancelada. No se han tocado tus datos.")
-            return 
-
     try:
         archivo = open("datos.json", "r")
         datos_leidos = json.load(archivo)
@@ -272,7 +264,7 @@ def cargar_datos(silencioso=False):
             datos_villanos = datos_leidos.get("villanos", [])
             datos_pool = datos_leidos.get("planes_disponibles", [])
         else:
-            datos_villanos = datos_leidos # Formato antiguo
+            datos_villanos = datos_leidos
             datos_pool = []
             
         lista_planes_disponibles = []
@@ -280,36 +272,36 @@ def cargar_datos(silencioso=False):
             recompensa = p_data.get("recompensa", p_data.get("ganancia", p_data.get("coste", 0)))
             plan = clases.PlanMalvado(p_data["nombre"], recompensa, p_data["estado"])
             lista_planes_disponibles.append(plan)
-            # Leemos el nivel, por defecto 1 si no existe (retrocompatibilidad)
+
+        for d in datos_villanos:  
             nivel = d.get("nivel", 1)
 
             if d["tipo"] == "Mercenario":
-                # Recuperar arma si existe, sino un default
                 arma = d.get("arma", "Desconocida")
                 v = clases.Mercenario(d["nombre"], d["id"], d["dinero"], nivel, arma)
-                v.set_salario(d["salario"])
             elif d["tipo"] == "CientificoLoco":
                 v = clases.CientificoLoco(d["nombre"], d["id"], d["dinero"], nivel, d["tecnologia"])
-                v.set_salario(d["salario"])
             elif d["tipo"] == "Brujo":
-                # Recuperar poder si existe 'poder' o legacy 'poder_magico'
                 poder = d.get("poder", d.get("poder_magico", "Energía Mística"))
                 v = clases.Brujo(d["nombre"], d["id"], d["dinero"], nivel, poder)
-                v.set_salario(d["salario"])
             else:
                 v = clases.Villano(d["nombre"], d["id"], d["dinero"], nivel)
-                v.set_salario(d["salario"])
             
-            for p_data in d["planes"]:
-                recompensa = p_data.get("recompensa", p_data.get("ganancia", p_data.get("coste", 0)))
-                plan = clases.PlanMalvado(p_data["nombre"], recompensa, p_data["estado"])
-                v.agregar_plan(plan)
+            # Cargar planes asignados al villano
+            if "planes" in d:
+                for p_data in d["planes"]:
+                    recompensa = p_data.get("recompensa", p_data.get("ganancia", p_data.get("coste", 0)))
+                    plan = clases.PlanMalvado(p_data["nombre"], recompensa, p_data["estado"])
+                    v.agregar_plan(plan)
             
             lista_villanos.append(v)
             
         if not silencioso:
             print(f"Se han recuperado {len(lista_villanos)} villanos del archivo.")
         cambios_sin_guardar = False
-    except:
+    except FileNotFoundError:
         if not silencioso:
-            print("No se pudo cargar o el archivo no existe.")
+            print("No se encontró el archivo datos.json.")
+    except Exception as e:
+        if not silencioso:
+            print(f"Error al cargar: {e}")
